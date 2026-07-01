@@ -1,0 +1,32 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest  # ετοιμο image απo microsoft
+    container_name: schoolserver-db                 # του δινουμε ονομα
+    environment:
+      ACCEPT_EULA: "Y"                                 #αποδοχη License
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"              # PASSWOR ΑΠΟ ΤΟ .env
+    ports:
+      - "${DB_PORT:-1436}:1433"                      # port mapping - host port apo .env ή default 1436, contaier port 1433 (default SQL server)
+    volumes:
+      - sqlrest-data:/var/opt/mssql               #
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # server:
+  #   build: .
+  #   container_name: schoolserver-app
+  #   ports:
+  #     - "${APP_PORT:-8081}:8080"
+  #   environment:
+  #     ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT}"
+  #     ConnectionStrings__DevConnection: "Server=${DB_HOST};Database=${DB_NAME};User=${DB_USER};Password=${DB_USER_PASSWORD};MultipleActiveResultSets=true;TrustServerCertificate=True"
+  #   depends_on:
+  #     sqlserver:
+  #       condition: service_healthy
+
+volumes:
+  sqlrest-data:
+  dataprotection-keys:
